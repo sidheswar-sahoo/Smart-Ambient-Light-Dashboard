@@ -1,21 +1,53 @@
-# AmbientIQ - Smart Ambient Light Dimmer
+# AmbientIQ
 
-## Run the React dashboard
-1. Open this folder in VS Code (the folder containing `package.json`).
-2. Run `npm install`.
-3. Run `npm run dev`.
-4. Open the local URL printed by Vite.
+A smart light dimmer built with an ESP32 and a React dashboard.
 
-## Run the Wokwi ESP32 simulation
-1. Copy `wokwi_sketch.ino` into Wokwi's `sketch.ino`.
-2. Ensure `libraries.txt` contains `PubSubClient`.
-3. Start the simulation and check Serial Monitor for `WiFi Connected!` and `Connecting to MQTT... connected!`.
+The idea is simple: when the room is bright or dark, the LED adjusts itself. If you'd rather decide yourself, switch to manual mode and use the slider. The ESP32 runs on Wokwi, so you can try it without any hardware.
 
-## MQTT configuration
-Both clients use the EMQX public broker:
-- ESP32 MQTT/TCP: `broker.emqx.io:1883`
-- Dashboard MQTT/WSS: `wss://broker.emqx.io:8084/mqtt`
-- Telemetry topic: `smartdimmer/data`
-- Control topic: `smartdimmer/control`
+## What it does
 
-The public broker is for testing only. Topics are public; do not send private data.
+In **Auto** mode, the ESP32 reads the light sensor (LDR) and picks a brightness. In **Manual** mode, you choose a value from 0 to 255. You can also turn the LED on or off.
+
+The dashboard shows the sensor value, an estimated lux reading, the current brightness and a small chart of recent readings.
+
+## How it works
+
+The ESP32 and the dashboard don't talk to each other directly. Both connect to the free EMQX broker over MQTT:
+
+- The ESP32 sends readings to `smartdimmer/data` every second.
+- The dashboard sends commands to `smartdimmer/control` (`AUTO`, `MANUAL:120`, `ON`, `OFF`).
+
+Built with React, Vite, MQTT.js and Arduino C++ (PubSubClient).
+
+## Running it
+
+Start the dashboard:
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the link that Vite prints.
+
+For the ESP32 part:
+
+1. Make a new ESP32 project on [Wokwi](https://wokwi.com).
+2. Connect the LDR's analog output to GPIO 34 and an LED (with a resistor) to GPIO 18.
+3. Paste `wokwi_sketch.ino` into `sketch.ino`.
+4. Add `PubSubClient` to `libraries.txt`.
+5. Hit start and wait for `connected!` in the Serial Monitor.
+
+The sketch needs ESP32 Arduino core 3.x.
+
+## Things to know
+
+- The broker is public. Anyone who knows the topic names can read the data or control the LED, so treat this as a demo.
+- Brightness changes one step per second, so big changes take a while.
+- The lux value is a rough estimate tuned for the Wokwi sensor, not a real measurement.
+
+## What I'd like to improve
+
+- Faster, smoother fading
+- A private broker with login
+- Testing on a real ESP32

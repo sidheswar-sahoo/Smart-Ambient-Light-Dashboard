@@ -17,6 +17,19 @@ The ESP32 and the dashboard don't talk to each other directly. Both connect to t
 - The ESP32 sends readings to `smartdimmer/data` every second.
 - The dashboard sends commands to `smartdimmer/control` (`AUTO`, `MANUAL:120`, `ON`, `OFF`).
 
+```mermaid
+flowchart LR
+    LDR[Light sensor] --> ESP[ESP32]
+    ESP --> LED[LED]
+    ESP -->|sensor readings| B[EMQX broker]
+    B -->|sensor readings| UI[React dashboard]
+    UI -->|commands| B
+    B -->|commands| ESP
+
+    classDef green fill:#2e7d32,stroke:#1b5e20,color:#ffffff
+    class LDR,ESP,LED,B,UI green
+```
+
 Built with React, Vite, MQTT.js and Arduino C++ (PubSubClient).
 
 ## Running it

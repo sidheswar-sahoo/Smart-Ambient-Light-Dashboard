@@ -59,7 +59,7 @@ The sketch needs ESP32 Arduino core 3.x.
 - Brightness changes one step per second, so big changes take a while.
 - The lux value is a rough estimate tuned for the Wokwi sensor, not a real measurement.
 
-## What I'd like to improve
+## What may i improve in future 
 
 - Faster, smoother fading
 - A private broker with login

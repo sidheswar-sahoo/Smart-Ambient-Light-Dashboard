@@ -63,4 +63,4 @@ The sketch needs ESP32 Arduino core 3.x.
 
 - Faster, smoother fading
 - A private broker with login
-- Testing on a real ESP32 
+- Testing on a real ESP32
